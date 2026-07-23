@@ -56,13 +56,6 @@ streamlit run app.py
 - **CI (`tests/`)**: pure pandas/numpy logic — signal aggregation, Sharpe calculation, null-baseline comparison — tested with synthetic data, no network or model download. Fast, runs on every push.
 - **Local (`eval_harness.py --full`)**: the real, network-dependent check that FinBERT itself is accurate against genuine labeled data. Not run in CI because it needs a model download (~440MB) and, for the full benchmark, the `datasets` package and Hugging Face Hub access — the kind of dependency that makes CI slow and flaky if run on every push.
 
-## What I'd flag honestly in an interview
-
-- **Raw headline sentiment is a well-studied, generally weak signal** on its own. If this pipeline finds a null-beating result on a particular ticker/period, that's worth reporting with appropriate skepticism (multiple testing across tickers/thresholds inflates the odds of a false positive) rather than treated as a discovered strategy.
-- **The threshold parameter (0.1) is a design choice, not tuned to maximize backtest performance** — tuning it to whatever number produces the best-looking result would be exactly the kind of overfitting this project's whole framing is trying to avoid.
-- **Survivorship and lookahead bias** aren't fully addressed here — Alpha Vantage's free tier gives recent news only, so this isn't a proper historical backtest across market regimes, just a demonstration of the evaluation methodology on live/recent data.
-- **A single ticker's result is not statistically strong evidence either way** — a more rigorous version would run this across many tickers and require the null-beating result to replicate.
-
 ## Stack
 
 Python, pandas, NumPy, PyTorch, Hugging Face `transformers` (FinBERT), yfinance, Alpha Vantage API, Streamlit.
