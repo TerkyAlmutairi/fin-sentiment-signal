@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight dependencies only
+        run: pip install pandas numpy pytest
+
+      - name: Run offline unit tests
+        run: pytest tests/ -v
+
+      # Deliberately NOT installing torch/transformers/yfinance here: the
+      # tests in tests/ only exercise signal_builder.py and backtest.py,
+      # which are pure pandas/numpy logic. Installing the full ML stack
+      # just to run offline synthetic-data tests would slow CI down for no
+      # benefit. Run `python src/eval_harness.py` locally (needs network,
+      # downloads FinBERT ~440MB first run) to validate the actual model.
